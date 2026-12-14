@@ -1,0 +1,14 @@
+<ul class="groups">
+    @foreach (var group in Items)
+    {
+        <li>
+            <strong>@group.Name</strong>
+            <span>0,00 @group.Currency</span>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<GroupSummary> Items { get; set; } = [];
+}

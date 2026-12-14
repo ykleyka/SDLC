@@ -1,0 +1,33 @@
+@startuml
+!include style.iuml
+title Компоненты EvenUp
+
+skinparam componentStyle uml2
+skinparam nodesep 32
+skinparam ranksep 42
+skinparam componentBackgroundColor #F5F8FC
+skinparam componentBorderColor #496277
+
+component "EvenUp.Web" as Web {
+  label " " as WebHeaderSpace
+  component "Razor Components" as UI
+  component "Сервисы приложения" as Services
+  component "ASP.NET Core Identity" as Identity
+  portout " " as dbClient
+  portout " " as coreClient
+  WebHeaderSpace -[hidden]down- UI
+  UI .down.> Identity : аккаунты
+  UI -down(0- Services : интерфейсы сервисов
+  Services -- dbClient
+  Identity -- dbClient
+  Services -- coreClient
+}
+
+component "EvenUp.Core\nРасчётные алгоритмы" as Core
+component "EvenUp.Data\nAppDbContext и миграции" as Data
+component "EF Core SQLite" as Provider
+
+coreClient -down(0- Core : деление, балансы,\nплан переводов
+dbClient -down(0- Data : контекст и хранилище\nIdentity
+Data -down(0- Provider : запросы и миграции
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+!include style.iuml
+title Развёртывание EvenUp
+
+skinparam nodeBackgroundColor #F5F8FC
+skinparam nodeBorderColor #496277
+skinparam artifactBackgroundColor white
+skinparam linetype polyline
+skinparam nodesep 36
+skinparam ranksep 44
+
+node "Устройство пользователя" <<device>> as Client {
+  node "Веб-браузер" <<executionEnvironment>> as Browser
+}
+
+node "Сервер EvenUp" <<device>> as Server {
+  node ".NET 10 / ASP.NET Core / Kestrel" <<executionEnvironment>> as Runtime {
+    artifact "EvenUp.Web.dll" as Web
+    artifact "EvenUp.Data.dll" as Data
+    artifact "EvenUp.Core.dll" as Core
+  }
+
+  artifact "evenup.db\nЛокальный файл SQLite" <<file>> as Database
+
+  Web -[hidden]right- Core
+  Core -[hidden]right- Data
+}
+
+Browser -down- Runtime : HTTPS / WSS
+
+component "EvenUp.Web" as WebComponent
+component "EvenUp.Data" as DataComponent
+component "EvenUp.Core" as CoreComponent
+
+Web .down.> WebComponent : <<manifest>>
+Core .down.> CoreComponent : <<manifest>>
+Data .down.> DataComponent : <<manifest>>
+@enduml

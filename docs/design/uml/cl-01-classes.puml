@@ -1,0 +1,130 @@
+@startuml
+!include style.iuml
+
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor white
+skinparam classBorderColor #424242
+skinparam classFontSize 13
+skinparam classFontStyle bold
+skinparam classAttributeFontSize 12
+skinparam classStereotypeFontSize 12
+skinparam classStereotypeFontStyle plain
+skinparam ArrowFontSize 11
+skinparam roundcorner 0
+skinparam guillemet true
+skinparam genericDisplay old
+skinparam linetype ortho
+skinparam nodesep 34
+skinparam ranksep 44
+
+class "ComponentBase" as ComponentBase #E5F4F4 {
+  # OnInitializedAsync() : Task
+}
+class Groups {
+  - userId : string
+  # OnInitializedAsync() : Task
+  - CreateGroup() : Task
+}
+interface IGroupService <<interface>> #E5F4F4 {
+  + ListAsync(userId : string) : Task<IReadOnlyList<GroupSummary>>
+  + CreateAsync(userId : string, name : string, currency : string) : Task
+}
+class GroupService {
+  + «create» GroupService(dbFactory : IDbContextFactory<AppDbContext>)
+  + ListAsync(userId : string) : Task<IReadOnlyList<GroupSummary>>
+  + CreateAsync(userId : string, name : string, currency : string) : Task
+}
+class "IdentityDbContext<AppUser>" as IdentityContext #E5F4F4 {
+  # OnModelCreating(builder : ModelBuilder) : void
+}
+class AppDbContext {
+  + Groups : DbSet<Group>
+  + Members : DbSet<Member>
+  + «create» AppDbContext(options : DbContextOptions<AppDbContext>)
+  # OnModelCreating(builder : ModelBuilder) : void
+}
+class AppUser {
+  + Id : string
+  + Email : string
+  + DisplayName : string
+}
+class Group {
+  + Id : int
+  + Name : string
+  + Currency : string
+  + InviteToken : string
+  + IsArchived : bool
+  + CreatedAt : DateTime
+  + Members : List<Member>
+}
+class Member {
+  + Id : int
+  + Name : string
+  + Order : int
+  + IsRemoved : bool
+}
+class Expense {
+  + Id : int
+  + Description : string
+  + Amount : decimal
+  + Date : DateOnly
+  + Version : int
+  + Period : string
+  + PayerMember : Member
+  + AuthorUserId : string
+}
+class ExpenseShare {
+  + Participant : Member
+  + Amount : decimal
+}
+class Settlement {
+  + Id : int
+  + Sender : Member
+  + Recipient : Member
+  + Amount : decimal
+  + CreatedAt : DateTime
+  + AuthorUserId : string
+}
+class RecurringExpense {
+  + Id : int
+  + Description : string
+  + Amount : decimal
+  + PayerMember : Member
+  + Participants : List<Member>
+  + DayOfMonth : int
+  + StartDate : DateOnly
+  + IsStopped : bool
+  + AuthorUserId : string
+}
+class HistoryEntry {
+  + Id : int
+  + Type : string
+  + CreatedAt : DateTime
+  + Text : string
+  + AuthorUserId : string
+}
+
+Groups -up-|> ComponentBase
+Groups .up.> IGroupService : <U+00AB>use<U+00BB><U+00A0>
+GroupService .up.|> IGroupService
+GroupService .down.> AppDbContext : <U+00AB>use<U+00BB><U+00A0>
+AppDbContext -right-|> IdentityContext
+AppDbContext .down.> Group : <U+00AB>use<U+00BB><U+00A0>
+
+AppUser -right- Group
+AppUser -down- Member
+Group -right- HistoryEntry
+Group o-down- Member
+Group -down- Settlement
+Group -down- Expense
+Group -down- RecurringExpense
+Expense -right- RecurringExpense
+Expense *-down- ExpenseShare
+
+Groups -[hidden]right- GroupService
+ComponentBase -[hidden]right- IGroupService
+Member -[hidden]right- Expense
+RecurringExpense -[hidden]right- Settlement
+@enduml
