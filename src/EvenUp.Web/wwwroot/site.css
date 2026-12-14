@@ -1,0 +1,67 @@
+:root {
+    color: #17262b;
+    background: #f4f7f6;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+body { margin: 0; }
+
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .9rem max(1rem, calc((100% - 48rem) / 2));
+    background: #fff;
+    border-bottom: 1px solid #d9e4e1;
+}
+
+.brand {
+    color: #075951;
+    font-size: 1.3rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+main { max-width: 48rem; margin: 3rem auto; padding: 0 1rem; }
+.account { max-width: 25rem; margin: 0 auto; }
+h1 { line-height: 1.15; }
+a { color: #075951; }
+label { display: block; font-weight: 600; }
+.account label { margin-top: 1rem; }
+.checkbox { display: flex; gap: .55rem; align-items: start; font-weight: 400; }
+
+input:not([type="checkbox"]), select, button {
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: .5rem .7rem;
+    border: 1px solid #6e8d85;
+    border-radius: .4rem;
+    font: inherit;
+}
+
+input:not([type="checkbox"]), select { background: #fff; width: 100%; }
+button { background: #075951; color: #fff; border-color: #075951; cursor: pointer; font-weight: 600; }
+.account button { margin-top: 1rem; }
+button.secondary { background: #fff; color: #075951; }
+.validation-message { color: #a22124; }
+.group-form { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; gap: .75rem; align-items: start; }
+.group-form button { margin-top: 1.5rem; }
+.groups { padding: 0; list-style: none; }
+.groups li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: .8rem 1rem;
+    margin: .5rem 0;
+    background: #fff;
+    border: 1px solid #d9e4e1;
+    border-radius: .4rem;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    main { margin-top: 1.75rem; }
+    .group-form { grid-template-columns: 1fr; }
+    .group-form button { margin-top: 0; }
+}

@@ -1,0 +1,77 @@
+@page "/"
+@attribute [Authorize]
+@inject IGroupService GroupsService
+@inject NavigationManager Navigation
+
+<PageTitle>Мои группы — EvenUp</PageTitle>
+
+<h1>Мои группы</h1>
+<EditForm Model="Input" FormName="create-group" OnValidSubmit="CreateGroup" class="group-form">
+    <DataAnnotationsValidator />
+    <div>
+        <label for="group-name">Название группы</label>
+        <InputText id="group-name" @bind-Value="Input.Name" />
+        <ValidationMessage For="() => Input.Name" />
+    </div>
+    <div>
+        <label for="group-currency">Валюта</label>
+        <InputSelect id="group-currency" @bind-Value="Input.Currency">
+            <option value="BYN">BYN</option>
+            <option value="RUB">RUB</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+        </InputSelect>
+        <ValidationMessage For="() => Input.Currency" />
+    </div>
+    <button type="submit">Создать группу</button>
+</EditForm>
+
+@if (groups.All(group => group.IsArchived))
+{
+    <p>Активных групп пока нет.</p>
+}
+else
+{
+    <GroupList Items="groups.Where(group => !group.IsArchived)" />
+}
+@if (groups.Any(group => group.IsArchived))
+{
+    <details>
+        <summary>Архив</summary>
+        <GroupList Items="groups.Where(group => group.IsArchived)" />
+    </details>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private GroupInput Input { get; set; } = default!;
+
+    private string userId = "";
+    private IReadOnlyList<GroupSummary> groups = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        userId = (await AuthenticationState).User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        groups = await GroupsService.ListAsync(userId);
+    }
+
+    private async Task CreateGroup()
+    {
+        await GroupsService.CreateAsync(userId, Input.Name, Input.Currency);
+        Navigation.NavigateTo("/");
+    }
+
+    private sealed class GroupInput
+    {
+        [Required(ErrorMessage = "Введите название группы.")]
+        [StringLength(50, ErrorMessage = "Название должно содержать не более 50 символов.")]
+        public string Name { get; set; } = "";
+
+        [Required, RegularExpression("^(BYN|RUB|USD|EUR)$", ErrorMessage = "Выберите доступную валюту.")]
+        public string Currency { get; set; } = "BYN";
+    }
+}

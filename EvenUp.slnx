@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EvenUp.Data/EvenUp.Data.csproj" />
+    <Project Path="src/EvenUp.Demo/EvenUp.Demo.csproj" />
+    <Project Path="src/EvenUp.Web/EvenUp.Web.csproj" />
+  </Folder>
+</Solution>

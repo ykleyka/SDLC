@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <link rel="stylesheet" href="@Assets["site.css"]" />
+    <HeadOutlet />
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/">EvenUp</a>
+        <AuthorizeView>
+            <Authorized>
+                <form method="post" action="/logout">
+                    <AntiforgeryToken />
+                    <button class="secondary" type="submit">Выйти</button>
+                </form>
+            </Authorized>
+        </AuthorizeView>
+    </header>
+    <main>
+        <Router AppAssembly="typeof(Program).Assembly">
+            <Found Context="route">
+                <AuthorizeRouteView RouteData="route" />
+            </Found>
+        </Router>
+    </main>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>

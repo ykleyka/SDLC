@@ -1,0 +1,56 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@inject SignInManager<AppUser> SignInManager
+@inject NavigationManager Navigation
+
+<PageTitle>Вход — EvenUp</PageTitle>
+
+<section class="account">
+    <h1>Вход</h1>
+    <EditForm Model="Input" FormName="login" OnValidSubmit="LogIn">
+        <DataAnnotationsValidator />
+        <label for="login-email">Email</label>
+        <InputText id="login-email" type="email" autocomplete="username" @bind-Value="Input.Email" />
+        <ValidationMessage For="() => Input.Email" />
+        <label for="login-password">Пароль</label>
+        <input id="login-password" type="password" name="Input.Password" autocomplete="current-password" required />
+        <ValidationMessage For="() => Input.Password" />
+        @if (error is not null)
+        {
+            <p class="validation-message" role="alert">@error</p>
+        }
+        <button type="submit">Войти</button>
+    </EditForm>
+    <p>Первый раз в EvenUp? <a href="/register">Зарегистрироваться</a></p>
+</section>
+
+@code {
+    [SupplyParameterFromForm]
+    private LoginInput Input { get; set; } = default!;
+
+    private string? error;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task LogIn()
+    {
+        var result = await SignInManager.PasswordSignInAsync(
+            Input.Email.Trim(), Input.Password, isPersistent: false, lockoutOnFailure: true);
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        error = "Неверный email или пароль";
+    }
+
+    private sealed class LoginInput
+    {
+        [Required(ErrorMessage = "Введите email."), EmailAddress(ErrorMessage = "Введите корректный email.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Введите пароль.")]
+        public string Password { get; set; } = "";
+    }
+}

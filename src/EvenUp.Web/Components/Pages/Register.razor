@@ -1,0 +1,89 @@
+@page "/register"
+@attribute [AllowAnonymous]
+@inject UserManager<AppUser> UserManager
+@inject SignInManager<AppUser> SignInManager
+@inject NavigationManager Navigation
+
+<PageTitle>Регистрация — EvenUp</PageTitle>
+
+<section class="account">
+    <h1>Регистрация</h1>
+    <EditForm Model="Input" FormName="register" OnValidSubmit="RegisterAccount">
+        <DataAnnotationsValidator />
+        <label for="register-name">Отображаемое имя</label>
+        <InputText id="register-name" autocomplete="nickname" @bind-Value="Input.DisplayName" />
+        <ValidationMessage For="() => Input.DisplayName" />
+        <label for="register-email">Email</label>
+        <InputText id="register-email" type="email" autocomplete="username" @bind-Value="Input.Email" />
+        <ValidationMessage For="() => Input.Email" />
+        <label for="register-password">Пароль</label>
+        <input id="register-password" type="password" name="Input.Password" autocomplete="new-password" required />
+        <small>Не менее 8 символов, включая букву и цифру.</small>
+        <ValidationMessage For="() => Input.Password" />
+        <label class="checkbox">
+            <InputCheckbox @bind-Value="Input.Consent" />
+            Согласен на обработку email и отображаемого имени для работы аккаунта.
+        </label>
+        @foreach (var error in errors)
+        {
+            <p class="validation-message" role="alert">@error</p>
+        }
+        <button type="submit">Создать аккаунт</button>
+    </EditForm>
+    <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+</section>
+
+@code {
+    [SupplyParameterFromForm]
+    private RegistrationInput Input { get; set; } = default!;
+
+    private string[] errors = [];
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task RegisterAccount()
+    {
+        if (!Input.Consent)
+        {
+            errors = ["Подтвердите согласие на обработку данных."];
+            return;
+        }
+
+        var email = Input.Email.Trim();
+        var user = new AppUser { UserName = email, Email = email, DisplayName = Input.DisplayName.Trim() };
+        try
+        {
+            var result = await UserManager.CreateAsync(user, Input.Password);
+            if (!result.Succeeded)
+            {
+                errors = result.Errors.Select(error => error.Description).Distinct().ToArray();
+                return;
+            }
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException ex)
+            when (ex.InnerException is Microsoft.Data.Sqlite.SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            errors = ["Пользователь с таким email уже существует."];
+            return;
+        }
+
+        await SignInManager.SignInAsync(user, isPersistent: false);
+        Navigation.NavigateTo("/");
+    }
+
+    private sealed class RegistrationInput
+    {
+        [Required(ErrorMessage = "Введите отображаемое имя.")]
+        [StringLength(30, ErrorMessage = "Имя должно содержать не более 30 символов.")]
+        public string DisplayName { get; set; } = "";
+
+        [Required(ErrorMessage = "Введите email."), EmailAddress(ErrorMessage = "Введите корректный email.")]
+        [StringLength(256, ErrorMessage = "Email должен содержать не более 256 символов.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Введите пароль.")]
+        public string Password { get; set; } = "";
+
+        public bool Consent { get; set; }
+    }
+}
